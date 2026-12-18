@@ -85,6 +85,10 @@ const customerLooks=[
 {label:'戴耳機嘅客人',hair:'short',accessory:'headphones',outfit:'plain',shirt:[.79,.32,.34,1]},
 {label:'短髮嘅熟客',hair:'bob',accessory:'glasses',outfit:'collar',shirt:[.7,.61,.38,1]},
 {label:'紮馬尾嘅客人',hair:'ponytail',accessory:'earrings',outfit:'stripe',shirt:[.37,.57,.68,1]}];
+const extraHairStyles=[['short','短髮'],['bob','波波頭'],['curly','捲髮'],['bun','髮髻'],['ponytail','馬尾'],['spiky','刺蝟頭'],['twintails','雙馬尾'],['long','長髮'],['sidepart','側分髮'],['bald','光頭']];
+const extraWardrobes=[['glasses','collar','眼鏡襯衫'],['cap','stripe','棒球帽橫紋衫'],['earrings','plain','耳環便服'],['none','scarf','頸巾'],['headphones','hoodie','耳機衛衣'],['none','vest','背心'],['glasses','dots','眼鏡波點衫'],['none','jersey','運動衫'],['earrings','collar','耳環襯衫'],['none','stripe','橫紋衫']];
+const extraPalette=[[.2,.48,.67,1],[.8,.33,.3,1],[.45,.62,.3,1],[.62,.35,.65,1],[.9,.62,.22,1],[.3,.62,.6,1],[.72,.44,.57,1],[.29,.34,.53,1],[.65,.49,.31,1],[.63,.65,.7,1]];
+for(let h=0;h<10;h++)for(let w=0;w<10;w++)customerLooks.push({label:extraHairStyles[h][1]+'・'+extraWardrobes[w][2]+'客人',hair:extraHairStyles[h][0],accessory:extraWardrobes[w][0],outfit:extraWardrobes[w][1],shirt:extraPalette[(h+w)%10],jerseyNumber:10+h*10+w});
 let lookBag=[],lastLook=-1;
 function pickLook(){if(!lookBag.length){lookBag=customerLooks.map((_,i)=>i);for(let i=lookBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[lookBag[i],lookBag[j]]=[lookBag[j],lookBag[i]];}if(lookBag.at(-1)===lastLook)[lookBag[0],lookBag[lookBag.length-1]]=[lookBag.at(-1),lookBag[0]];}lastLook=lookBag.pop();return {...customerLooks[lastLook],skin:[[.93,.73,.57,1],[.82,.56,.37,1],[.57,.35,.23,1],[.72,.48,.32,1]][Math.floor(Math.random()*4)],hairColor:[[.12,.09,.07,1],[.3,.16,.08,1],[.5,.31,.15,1],[.48,.48,.49,1]][Math.floor(Math.random()*4)]};}
 function nextOrder(chosen=null,size=null){phase='ready';phaseT=0;review=null;orderWait=0;cup=null;held=null;const d=chosen||allDrinks[Math.floor(Math.random()*allDrinks.length)];order={...d,size:size||(Math.random()<.5?'M':'L'),sugar:Math.floor(Math.random()*5),ice:Math.floor(Math.random()*4)};order.look=pickLook();const temperament=Math.random();order.kind=temperament>=.35&&temperament<.65;order.guest=temperament<.35?demandingGuests[Math.floor(Math.random()*demandingGuests.length)]:null;order.price=order[order.size];orderNo++;$('orderId').textContent='#'+String(orderNo).padStart(3,'0');$('orderName').textContent=order.name;const guideScale=order.size==='M'?.75:1;const sugarMl=[0,10,20,30,40][order.sugar]*guideScale;const iceMl=[0,35,70,110][order.ice]*guideScale;$('orderSpecs').innerHTML=`${order.size==='M'?'中杯 M':'大杯 L'} · $${order.price}<br>甜度：${['無糖','微糖','半糖','少糖','全糖'][order.sugar]}<br>冰量：${['去冰','微冰','少冰','正常冰'][order.ice]}`;const guide={...requirements(order).r,sugar:[0,10,20,30,40][order.sugar]*(order.size==='M'?.75:1),ice:Math.round([0,35,70,110][order.ice]*(order.size==='M'?.75:1)/I.ice.dose)*I.ice.dose};const guideText=Object.entries(guide).map(([k,v])=>`${I[k].name} ${v} ${I[k].unit}${I[k].dose&&k!=='pudding'?'（'+Math.round(v/I[k].dose)+'匙）':''}`).join('<br>');$('orderState').innerHTML=`現場製作・依單出杯<br><span class="recipe-guide">建議配方：<br>${guideText}</span>`;$('customerName').textContent=guestLabel();$('dialogue').textContent=`你好，${order.name}，${order.size==='M'?'中杯':'大杯'}，${['無糖','微糖','半糖','少糖','全糖'][order.sugar]}${['去冰','微冰','少冰','正常冰'][order.ice]}，唔該。${order.guest?' '+order.guest.line:order.kind?' 慢慢嚟，唔使緊張呀，唔該你！':''}`;contentUI();hint('先從杯架拿中杯或大杯，拖到中央杯墊。');if(gameMode==='chaos'){chaosHUD();$('dialogue').textContent='嚟場卡通對決啦！睇吓你嘅拳頭快，定杯奶茶快！';}}
@@ -156,7 +160,11 @@ if(phase==='chaosHit'||phase==='chaosCounter'){for(let j=0;j<8;j++){const a=j*Ma
 if(chaos.punch>0){const t=1-chaos.punch/.55;o('sphere',[0,1.45,.8-Math.sin(t*Math.PI)*2.8],[.24,.25,.28],[.9,.18,.15,1]);label('pow','砰！',[0,2.8,-2],true);}if(chaos.counter>0){const t=1-chaos.counter/.6;for(const side of [-1,1]){const reach=Math.max(0,Math.sin(t*Math.PI*2+(side===1?Math.PI/2:0)));o('sphere',[side*.45,1.5,-2+reach*4],[.32,.32,.38],[.15,.35,.85,1]);}} }
 function segment(a,b,r,color){let mid=a.map((v,i)=>(v+b[i])/2),v=b.map((n,i)=>n-a[i]),len=Math.hypot(...v),angleZ=-Math.atan2(v[0],v[1]),angleX=Math.asin(v[2]/len);engine.object('cylinder',mid,[r,len,r],color,[angleX,0,angleZ],.2)}
 function drawLook(look,head,z,recoil){const o=(...args)=>engine.object(...args),hair=look.hairColor,ink=[.12,.15,.2,1],cream=[.95,.9,.77,1];const part=(mesh,p,size,color,rot)=>o(mesh,p,size,color,rot,.1,head);
-part('sphere',[0,.25,-.07],[.41,.26,.34],hair);
+if(look.hair!=='bald')part('sphere',[0,.25,-.07],[.41,.26,.34],hair);
+if(look.hair==='spiky')for(let j=-2;j<=2;j++)part('cone',[j*.13,.47-Math.abs(j)*.035,0],[.1,.3,.12],hair);
+if(look.hair==='twintails')for(const x of [-.43,.43])part('sphere',[x,-.08,-.16],[.15,.38,.18],hair,[0,0,x]);
+if(look.hair==='long')for(const x of [-.32,.32])part('sphere',[x,-.17,-.13],[.17,.48,.22],hair);
+if(look.hair==='sidepart')part('sphere',[-.13,.23,.21],[.28,.13,.17],hair,[0,0,-.3]);
 if(look.hair==='curly')for(let j=0;j<9;j++){const a=j*Math.PI/8;part('sphere',[Math.cos(a)*.34,.23+Math.sin(a)*.2,.08],[.13,.13,.13],hair);}
 if(look.hair==='bob')for(const x of [-.33,.33])part('sphere',[x,-.03,-.03],[.14,.34,.27],hair);
 if(look.hair==='bun')part('sphere',[0,.49,-.15],[.2,.2,.2],hair);
@@ -167,6 +175,10 @@ if(look.accessory==='beanie'){part('sphere',[0,.34,-.06],[.44,.28,.36],cream);pa
 if(look.accessory==='earrings')for(const x of [-.37,.37])part('sphere',[x,-.13,.1],[.04,.08,.035],[.98,.73,.15,1]);
 if(look.accessory==='headphones'){for(const x of [-.42,.42])part('cube',[x,.01,0],[.11,.24,.22],ink);part('cube',[0,.48,-.04],[.8,.07,.14],ink);}
 const body=(p,size,color,rot)=>o('cube',[p[0]-recoil*.15,p[1],z+p[2]-recoil*.2],size,color,rot,.1);
+if(look.outfit==='hoodie'){body([0,1.74,.13],[.57,.19,.27],cream);for(const x of [-.12,.12])body([x,1.49,.35],[.025,.32,.03],cream);body([0,1.02,.37],[.42,.2,.025],cream);}
+if(look.outfit==='vest'){for(const x of [-.22,.22])body([x,1.31,.32],[.26,.69,.05],ink);for(const y of [1.16,1.35,1.54])body([0,y,.37],[.045,.045,.03],cream);}
+if(look.outfit==='dots')for(const x of [-.22,0,.22])for(const y of [1,1.2,1.4])body([x,y,.36],[.065,.065,.025],cream);
+if(look.outfit==='jersey'){for(const x of [-.32,.32])body([x,1.3,.26],[.09,.66,.04],cream);body([0,1.28,.37],[.07,.34,.025],cream);body([.14,1.28,.37],[.07,.34,.025],cream);}
 if(look.outfit==='stripe')for(const y of [.92,1.1,1.28,1.46])body([0,y,.34],[.62,.055,.025],cream);
 if(look.outfit==='collar'){for(const x of [-.13,.13])body([x,1.67,.27],[.22,.18,.04],cream,[0,0,x<0?-.45:.45]);body([0,1.36,.36],[.055,.35,.03],ink);}
 if(look.outfit==='scarf'){body([0,1.73,.24],[.52,.17,.17],[.85,.38,.2,1]);body([.16,1.43,.37],[.16,.52,.06],[.85,.38,.2,1]);}}
